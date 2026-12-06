@@ -4,6 +4,8 @@ A static, offline-capable calculator for sizing Kaspersky Security Center (KSC) 
 
 Figures transcribed from Kaspersky documentation are labelled with their source. Interpolated figures between official tiers are marked **est.** in the results.
 
+**Web Console is mandatory** on both Windows and Linux — it is always installed, sized (Windows 4 cores / 8 GB / 40 GB, Linux 2 cores / 4 GB / 40 GB), listed in the port tables and included in Copy Summary and print. A **Patch Management & Vulnerability Assessment** toggle switches the Windows DBMS recommendation away from SQL Server Express (whose 10 GB database limit is too small for the metadata volume) and raises a matching warning. Windows builds always show a warning that **Windows Server 2012 R2** is end of life and cannot run a modern browser for the Web Console; only Windows Server 2016 / 2019 / 2022 / 2025 are listed as supported.
+
 ## Languages
 
 The UI, alerts, host cards, firewall tables, Copy Summary markdown and print output are fully bilingual: **Indonesian (default)** and **English**. Toggle with the `ID | EN` control in the header; the choice is stored in `localStorage` (`ksc-lang`) and survives reloads. Number formatting follows the language (10.000 vs 10,000). All user-facing strings live in the `i18n` block of `sizing-rules.js` as flat keys with an Indonesian override table — anything missing in Indonesian falls back to English.
