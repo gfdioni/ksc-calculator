@@ -67,8 +67,8 @@ repoCardNote: "Repository disk is an estimate; see the distribution points doc."
 repoDisk: "≈ 50–100 GB", repoAdd: "Local update & installation package repository adds ≈ 50–100 GB extra disk on the host (estimate).",
 cpu: "CPU", ram: "RAM", disk: "Disk", swap: "Swap", iops: "IOPS", notesLabel: "Notes", est: "est.",
 mdTitle: "KSC Sizing Summary", mdSupport: "Support", mdArch: "Architecture", mdComp: "Components",
-distMeta: "Admin Server + separate DBMS host", aioMeta: "Admin Server + DBMS + Web Console on one host",
-combinedHost: "combined host", required: "required", webHost: "Web Console Server", swap: "Swap",
+distMeta: "Choose which roles run on dedicated servers vs. co-located", aioMeta: "Admin Server + DBMS + Web Console on one host",
+mitA: "Released under the",
 themeToLight: "Switch to light theme", themeToDark: "Switch to dark theme"
 },
 id: {
@@ -104,8 +104,9 @@ dpNote: "Port perangkat klien pada tabel di atas berlaku.",
 repoCardNote: "Disk repositori adalah taksiran; lihat dokumen distribution point.",
 repoAdd: "Repositori pembaruan & paket instalasi lokal menambah ≈ 50–100 GB disk pada host (taksiran).",
 notesLabel: "Catatan", est: "est.", mdTitle: "Ringkasan Sizing KSC", mdSupport: "Dukungan", mdArch: "Arsitektur", mdComp: "Komponen",
-distMeta: "Server Administrasi + host DBMS terpisah", aioMeta: "Server Administrasi + DBMS + Web Console di satu host",
-combinedHost: "host gabungan", required: "wajib", webHost: "Web Console Server",
+distMeta: "Pilih peran mana yang berjalan di server khusus vs. satu host", aioMeta: "Server Administrasi + DBMS + Web Console di satu host",
+mitA: "Dirilis di bawah",
+required: "wajib", webHost: "Web Console Server",
 themeToLight: "Ganti ke tema terang", themeToDark: "Ganti ke tema gelap"
 }
 },

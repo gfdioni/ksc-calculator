@@ -60,6 +60,7 @@
 		if (spec.ghzRec) out += ' (' + spec.ghzRec + ' GHz ' + t('rec') + ')';
 		return out;
 	}
+	// shortcut: linear IOPS sum across co-located roles, refine with measured workloads.
 	const combine = (a, b) => ({ c: a.c + b.c, cr: a.cr, ram: a.ram + b.ram, disk: a.disk + b.disk, iops: (a.iops || 0) + (b.iops || 0), ghz: a.ghz, ghzRec: a.ghzRec, diskKind: a.diskKind, official: false });
 	function row(k, v, official, unit, wide) {
 		const line = el('div', 'row'), dd = el('dd', wide ? 'wide' : null, v);
@@ -98,8 +99,8 @@
 		const wcHere = aio || st.place.wc, repoHere = aio || st.place.repo;
 		const tags = [], notes = [];
 		let i = 1, hasRepo = false, spec = dbHere ? tier.com : tier.as;
-		if (dbHere && !aio) tags.push(t('dbms'));
-		if (!aio && wcHere) { spec = combine(spec, r.web); tags.push('Web Console'); }
+		if (dbHere) tags.push(t('dbms'));
+		if (wcHere) { spec = combine(spec, r.web); tags.push('Web Console'); }
 		if (st.repo && repoHere) {
 			hasRepo = true;
 			tags.push(t('updateRepo'));
@@ -113,8 +114,7 @@
 		if (dbHere) rows.push(kv(t('dbms'), engine(), true, null, true));
 		if (!isWin()) notes.push(dv(r.mount), dv(r.iops), dv(r.notes.kes));
 		else notes.push(dv(r.notes.sync), dv(r.notes.vpm), dv(r.notes.asMin));
-		const title = aio ? t('admin') + ' (' + t('combinedHost') + ')'
-			: t('host') + ' 1 — ' + t('admin') + (tags.length ? ' + ' + tags.join(', ') : '');
+		const title = t('host') + ' 1 — ' + t('admin') + (tags.length ? ' + ' + tags.join(', ') : '');
 		const hosts = [{ title, tag: aio ? tier.name : null, rows, notes }];
 		if (!aio && !dbHere) {
 			const db = tier.db, dbRows = [kv(t('engine'), engine(), true, null, true)];
@@ -128,13 +128,13 @@
 			dbNotes.push(dv(r.notes.dbData));
 			hosts.push({ title: t('host') + ' ' + ++i + ' — ' + t('dbms'), tag: tier.name, rows: dbRows, notes: dbNotes });
 		}
-		if (aio || !wcHere) {
+		if (!aio && !wcHere) {
 			const web = r.web;
 			const webRows = [kv(t('cpu'), cores(web, r), web.official), kv(t('ram'), num(web.ram), web.official, 'GB'),
 				kv(t('disk'), gib(web.disk), web.official), kv(t('port'), '8080 TCP (TLS)', true, null, true)];
 			const webNotes = [dv(web.mount), dv(web.os), dv(web.browser)];
 			if (isWin()) webNotes.push(dv(D.win.notes.osLegacy));
-			hosts.push({ title: aio ? t('webHost') : t('host') + ' ' + ++i + ' — Web Console', tag: t('required'), rows: webRows, notes: webNotes });
+			hosts.push({ title: t('host') + ' ' + ++i + ' — Web Console', tag: t('required'), rows: webRows, notes: webNotes });
 		}
 		if (st.repo && !repoHere) {
 			hosts.push({ title: t('host') + ' ' + ++i + ' — ' + t('updateRepo'), tag: null,
