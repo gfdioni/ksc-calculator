@@ -4,6 +4,14 @@ A static, offline-capable calculator for sizing Kaspersky Security Center (KSC) 
 
 Figures transcribed from Kaspersky documentation are labelled with their source. Interpolated figures between official tiers are marked **est.** in the results.
 
+## Languages
+
+The UI, alerts, host cards, firewall tables, Copy Summary markdown and print output are fully bilingual: **Indonesian (default)** and **English**. Toggle with the `ID | EN` control in the header; the choice is stored in `localStorage` (`ksc-lang`) and survives reloads. Number formatting follows the language (10.000 vs 10,000). All user-facing strings live in the `i18n` block of `sizing-rules.js` as flat keys with an Indonesian override table — anything missing in Indonesian falls back to English.
+
+## Topology
+
+With the **Distributed** architecture selected, a *Component placement* panel lets you choose, per component, whether it runs **separate** (dedicated server) or **co-located** on the Administration Server host: DBMS (default separate), Web Console (default separate) and update repository (default co-located, adds ≈ 50–100 GB disk). Results then render one host card per machine (Host 1 — Administration Server plus any co-located names, Host 2 — DBMS, Host 3 — Web Console, Host 4 — update repository). Co-located components add their CPU, RAM, disk and IOPS on top of the combined-host tier row (IOPS summed linearly, a conservative estimate); Linux swap is 1.5 × the summed RAM. When at least one component is separate, an *Inter-host ports* table shows the firewall routes to open (Admin Server → DBMS 1433/5432 by recommended engine, Web Console host → Admin Server 13299 TLS, browser → Web Console host 8080 TLS, and a client devices → update host note). Host cards and the inter-host matrix appear in Copy Summary and print. **All-in-One** hides the panel — everything co-located on a single host.
+
 ## Official sources
 
 - KSC Linux 17 hardware requirements — https://support.kaspersky.com/ksc-linux/17/96255
