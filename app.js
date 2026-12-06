@@ -93,10 +93,22 @@
 		if ((!isWin() && n > 50000) || (isWin() && n > 100000)) out.push(warn(dv(r.alerts.hierarchy), '92567', true));
 		return out;
 	}
+	function pmDisk() { const d = D.pmva.disk; return (d.find((x) => st.devices <= x.max) || d[d.length - 1]).gb; }
+	function pmRam() { return st.devices < D.pmva.ramThreshold ? D.pmva.ramLow : D.pmva.ramHigh; }
+	function pmBadge(disk, ram) {
+		if (!st.pmva) return '';
+		const extra = [];
+		if (ram) extra.push(`+${ram} GB RAM`, `+${D.pmva.iops} IOPS`);
+		if (disk) return `+${disk} GB ${t('pmDisk')}` + (extra.length ? ` (${extra.join(', ')})` : '');
+		return t('pmvaShort') + (extra.length ? ` (${extra.join(', ')})` : '');
+	}
 	function buildHosts(r, tier) {
 		const aio = st.arch === 'aio', bundled = !aio && tier.db.bundled;
 		const dbHere = aio || st.place.db || bundled;
 		const wcHere = aio || st.place.wc, repoHere = aio || st.place.repo;
+		const repoHost = !aio && st.repo && !repoHere;
+		const pmDiskAdd = st.pmva && !repoHost ? pmDisk() : 0;
+		const pmRamAdd = st.pmva && (aio || dbHere) ? pmRam() : 0;
 		const tags = [], notes = [];
 		let i = 1, hasRepo = false, spec = dbHere ? tier.com : tier.as;
 		if (dbHere) tags.push(t('dbms'));
@@ -106,6 +118,11 @@
 			tags.push(t('updateRepo'));
 			spec = { c: spec.c, cr: spec.cr, ram: spec.ram, disk: spec.disk, iops: (spec.iops || 0) + 150, ghz: spec.ghz, official: false };
 			notes.push(t('repoAdd'));
+		}
+		if (pmDiskAdd || pmRamAdd) {
+			spec = { c: spec.c, cr: spec.cr, ram: spec.ram + pmRamAdd, disk: spec.disk + pmDiskAdd,
+				iops: (spec.iops || 0) + (pmRamAdd ? D.pmva.iops : 0), ghz: spec.ghz, official: false };
+			notes.push(pmBadge(pmDiskAdd, pmRamAdd));
 		}
 		const rows = [kv(t('cpu'), cores(spec, r), spec.official), kv(t('ram'), num(spec.ram), spec.official, 'GB'),
 			kv(t('disk'), gib(spec.disk) + (hasRepo ? ' + ' + t('repoDisk') : ''), spec.official && !hasRepo, spec.diskKind || '')];
@@ -117,15 +134,19 @@
 		const title = t('host') + ' 1 — ' + t('admin') + (tags.length ? ' + ' + tags.join(', ') : '');
 		const hosts = [{ title, tag: aio ? tier.name : null, rows, notes }];
 		if (!aio && !dbHere) {
-			const db = tier.db, dbRows = [kv(t('engine'), engine(), true, null, true)];
+			const db = tier.db, pmDbRam = st.pmva ? pmRam() : 0;
+			const dbSpec = pmDbRam ? { ...db, ram: db.ram + pmDbRam, iops: (db.iops || 0) + D.pmva.iops } : db;
+			const dbRows = [kv(t('engine'), engine(), true, null, true)];
 			if (!db.bundled) {
-				dbRows.push(kv(t('cpu'), cores(db, r), db.official), kv(t('ram'), num(db.ram), db.official, 'GB'),
-					kv(t('disk'), gib(db.disk), db.official, db.diskKind || ''));
+				dbRows.push(kv(t('cpu'), cores(dbSpec, r), dbSpec.official), kv(t('ram'), num(dbSpec.ram), dbSpec.official, 'GB'),
+					kv(t('disk'), gib(dbSpec.disk), dbSpec.official, dbSpec.diskKind || ''));
 			}
+			if (pmDbRam) dbRows.push(kv(t('iops'), num(dbSpec.iops) + '+', false));
 			const dbNotes = [dv(r.dbms.versions), dv(r.dbms.alts)];
 			if (!isWin() && st.devices > 20000) dbNotes.push(dv(r.dbms.over20k));
 			else if (isWin()) dbNotes.push(dv(r.dbms.remoteDb));
 			dbNotes.push(dv(r.notes.dbData));
+			if (pmDbRam) dbNotes.push(pmBadge(0, pmDbRam));
 			hosts.push({ title: t('host') + ' ' + ++i + ' — ' + t('dbms'), tag: tier.name, rows: dbRows, notes: dbNotes });
 		}
 		if (!aio && !wcHere) {
@@ -137,8 +158,10 @@
 			hosts.push({ title: t('host') + ' ' + ++i + ' — Web Console', tag: t('required'), rows: webRows, notes: webNotes });
 		}
 		if (st.repo && !repoHere) {
+			const pm = st.pmva ? pmDisk() : 0;
 			hosts.push({ title: t('host') + ' ' + ++i + ' — ' + t('updateRepo'), tag: null,
-				rows: [kv(t('disk'), t('repoDisk'), false), kv(t('iops'), '150+', false)], notes: [t('repoCardNote')] });
+				rows: [kv(t('disk'), t('repoDisk') + (pm ? ` + ${pm} GB` : ''), false), kv(t('iops'), '150+', false)],
+				notes: [t('repoCardNote')].concat(pm ? [pmBadge(pm, 0)] : []) });
 		}
 		return hosts;
 	}

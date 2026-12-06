@@ -1,15 +1,13 @@
 /*
-* KSC sizing data — the single file to edit when Kaspersky requirements change.
-* Tags: [OFFICIAL <doc-id>] = transcribed; [ESTIMATE — interpolated] = derived.
-* docs: 255791 Admin Server reqs, 255792 Web Console reqs, 92567 sizing tests,
-* 92403 DBMS selection, 154282 distribution points, 158830 ports.
-* Role fields: c cores, cr rec cores, ghz clock, ram GB, disk GB (1024 = 1 TB),
-* diskKind RAID label, iops minimum, official false = est. badge,
-* bundled = DBMS on the AS itself. User-visible strings are {en,id} objects.
+* KSC sizing data — edit here when Kaspersky requirements change.
+* docs: 255791 Admin, 255792 Web Console, 92567 sizing, 92403 DBMS,
+* 154282 distribution points, 158830 ports.
+* Role fields: c/cr cores, ghz clock, ram/disk GB, iops minimum,
+* official false = est. badge, bundled = DBMS on the AS.
+* Strings are {en,id} objects except static i18n.
 */
 window.KSC_DATA = {
 meta: {
-product: "KSC Sizing Calculator",
 sources: [
 { label: "KSC Linux 17 hardware requirements", url: "https://support.kaspersky.com/ksc-linux/17/96255" },
 { label: "KSC Linux 17 sizing (DBMS + Admin Server)", url: "https://support.kaspersky.com/ksc-linux/17/92567" },
@@ -69,6 +67,7 @@ cpu: "CPU", ram: "RAM", disk: "Disk", swap: "Swap", iops: "IOPS", notesLabel: "N
 mdTitle: "KSC Sizing Summary", mdSupport: "Support", mdArch: "Architecture", mdComp: "Components",
 distMeta: "Choose which roles run on dedicated servers vs. co-located", aioMeta: "Admin Server + DBMS + Web Console on one host",
 mitA: "Released under the",
+pmDisk: "Patch Management repo & vulnerability DB",
 themeToLight: "Switch to light theme", themeToDark: "Switch to dark theme"
 },
 id: {
@@ -106,25 +105,26 @@ repoAdd: "Repositori pembaruan & paket instalasi lokal menambah ≈ 50–100 GB 
 notesLabel: "Catatan", est: "est.", mdTitle: "Ringkasan Sizing KSC", mdSupport: "Dukungan", mdArch: "Arsitektur", mdComp: "Komponen",
 distMeta: "Pilih peran mana yang berjalan di server khusus vs. satu host", aioMeta: "Server Administrasi + DBMS + Web Console di satu host",
 mitA: "Dirilis di bawah",
+pmDisk: "repositori Patch Management & DB kerentanan",
 required: "wajib", webHost: "Web Console Server",
 themeToLight: "Ganti ke tema terang", themeToDark: "Ganti ke tema gelap"
 }
 },
-/* ------------------------------------------------- VERSIONS [OFFICIAL lifecycle] */
+/* VERSIONS [OFFICIAL lifecycle] */
 versions: {
 legacyNote: {
 en: "Sizing matrix shown is from the latest supported release (KSC Linux 17 / KSC Windows 15.1) — check the linked docs for your version.",
 id: "Matriks sizing berasal dari rilis terbaru yang didukung (KSC Linux 17 / KSC Windows 15.1) — periksa dokumen tertaut untuk versi Anda."
 },
 win: {
-name: "KSC for Windows", short: "KSC for Windows", latest: "15.1", latestLabel: "KSC Windows 15.1",
+name: "KSC for Windows", short: "KSC for Windows", latest: "15.1",
 list: [
 { v: "15.1", st: "latest", full: "Oct 7, 2028", eos: "Oct 8, 2029", url: "https://support.kaspersky.com/ksc/15.1/96255" },
 { v: "14.2", st: "eos", full: "Jun 15, 2025", eos: "Jun 16, 2026", ended: true, url: "https://support.kaspersky.com/ksc/14.2/96255" }
 ]
 },
 linux: {
-name: "KSC for Linux", short: "KSC for Linux", latest: "17", latestLabel: "KSC Linux 17",
+name: "KSC for Linux", short: "KSC for Linux", latest: "17",
 list: [
 { v: "17", st: "latest", full: "Oct 7, 2028", eos: "Oct 8, 2029", url: "https://support.kaspersky.com/ksc-linux/17/96255" },
 { v: "16.3", st: "supported", full: "Jun 30, 2028", eos: "Jul 1, 2029", url: "https://support.kaspersky.com/ksc-linux/16.3/96255" },
@@ -136,6 +136,8 @@ list: [
 ]
 }
 },
+/* PM&VA field-recommendation overhead (engineer estimates; edit here). */
+pmva: { disk: [ { max: 99, gb: 50 }, { max: 1000, gb: 100 }, { max: 5000, gb: 150 }, { max: 10000, gb: 250 }, { max: 1e9, gb: 400 } ], ramLow: 2, ramHigh: 4, ramThreshold: 1000, iops: 150 },
 presets: [
 { label: { en: "< 100", id: "< 100" }, value: 50 },
 { label: { en: "100–1,000", id: "100 – 1.000" }, value: 500 },
@@ -143,7 +145,7 @@ presets: [
 { label: { en: "5,001–10,000", id: "5.001 – 10.000" }, value: 7500 },
 { label: { en: "> 10,000", id: "> 10.000" }, value: 20000 }
 ],
-/* ---------------------------------------------------------------- WINDOWS */
+/* WINDOWS */
 win: {
 cap: 100000,
 defaultGhz: 2.5,
@@ -207,7 +209,7 @@ id: "Di atas 100.000 perangkat Kaspersky merekomendasikan hierarki dengan Server
 }
 }
 },
-/* ------------------------------------------------------------------ LINUX */
+/* LINUX */
 linux: {
 cap: 50000,
 defaultGhz: 2.5,
@@ -215,7 +217,7 @@ mount: { en: "Data in /var/opt/kaspersky/klnagent_srv; EXT4 recommended.", id: "
 iops: { en: "150+ IOPS for the Administration Server; 300+ IOPS on a combined host.", id: "150+ IOPS untuk Server Administrasi; 300+ IOPS pada host gabungan." },
 notes: {
 kes: { en: "If KES is co-installed on the Administration Server add 1.5 GB RAM, 15% CPU and 300 IOPS.", id: "Jika KES dipasang bersama di Server Administrasi tambahkan 1,5 GB RAM, 15% CPU dan 300 IOPS." },
-dbData: { en: "Database ≈ 100 GB plus ≈ 200 GB transaction log at scale.", id: "Basis data ≈ 100 GB plus ≈ 200 GB log transaksi pada skala." }
+dbData: null
 },
 dbms: {
 engine: "PostgreSQL 15–18", port: "5432",
@@ -227,7 +229,7 @@ web: {
 c: 2, ghz: 2.5, ram: 4, disk: 40, iops: 150, official: true,
 os: { en: "Debian 12/13 · Ubuntu 22.04/24.04/26.04 · RHEL 7.2–10.1 · SLES 12.5–15.7 (+ others)", id: "Debian 12/13 · Ubuntu 22.04/24.04/26.04 · RHEL 7.2–10.1 · SLES 12.5–15.7 (+ lainnya)" },
 mount: { en: "Data in /var/opt/kaspersky.", id: "Data di /var/opt/kaspersky." },
-browser: { en: "Minimum 1366×768; modern browser with TLS support.", id: "Minimum 1366×768; peramban modern dengan dukungan TLS." }
+browser: null
 },
 /* [OFFICIAL 92567 v17]; <100 and 1,001–5,000 rows [ESTIMATE] */
 tiers: [
@@ -239,22 +241,15 @@ tiers: [
 { max: 50000, name: "30,001–50,000", as: { c: 8, cr: 12, ram: 16, disk: 300, iops: 150, official: true }, db: { c: 16, ram: 32, disk: 300, iops: 150, official: true }, com: { c: 24, cr: 28, ram: 48, disk: 600, iops: 300, official: true } }
 ],
 alerts: {
-dps: {
-en: "Distribution points recommended. Per network segment with more than 300 devices: acceptable count = {acc}, recommended = {rec} (dedicated servers); workstation DPs: {ws}, minimum 3.",
-id: "Distribution point direkomendasikan. Per segmen jaringan dengan lebih dari 300 perangkat: jumlah layak = {acc}, direkomendasikan = {rec} (server khusus); DP workstation: {ws}, minimum 3."
-},
-aio: {
-en: "Combined-host requirements grow steeply at this scale — Distributed architecture (separate DBMS host) is recommended.",
-id: "Kebutuhan host gabungan naik tajam pada skala ini — arsitektur Terdistribusi (host DBMS terpisah) direkomendasikan."
-},
+dps: null,
+aio: null,
 hierarchy: {
 en: "Above 50,000 devices Kaspersky recommends a hierarchy with secondary Administration Servers.",
 id: "Di atas 50.000 perangkat Kaspersky merekomendasikan hierarki dengan Server Administrasi sekunder."
 }
 }
 },
-/* ------------------------------------------------------------------ PORTS
-dbms rows resolved from the recommended engine; repo card is an estimate. */
+/* PORTS; dbms rows resolved from the recommended engine */
 ports: {
 core: [
 { port: "13000", proto: "TCP (TLS)", purpose: { en: "Network Agents and secondary Administration Servers connect to the Administration Server", id: "Network Agent dan Server Administrasi sekunder terhubung ke Server Administrasi" } },
@@ -271,10 +266,10 @@ web: [
 { port: "13299", proto: "TCP (TLS)", purpose: { en: "Web Console to the Administration Server (also OpenAPI)", id: "Web Console ke Server Administrasi (juga OpenAPI)" } }
 ],
 webLinux: [
-{ port: "4444", proto: "TCP (HTTPS)", purpose: { en: "IAM OpenID Connect token exchange", id: "Pertukaran token IAM OpenID Connect" }, linuxOnly: true },
-{ port: "9050", proto: "TCP (HTTPS)", purpose: { en: "IAM to the Administration Server", id: "IAM ke Server Administrasi" }, linuxOnly: true }
+{ port: "4444", proto: "TCP (HTTPS)", purpose: { en: "IAM OpenID Connect token exchange", id: "Pertukaran token IAM OpenID Connect" } },
+{ port: "9050", proto: "TCP (HTTPS)", purpose: { en: "IAM to the Administration Server", id: "IAM ke Server Administrasi" } }
 ],
-webLocal: { port: "2001, 1329, 2003, 2005, 4222, 8222, 8200", proto: "TCP", purpose: { en: "Internal services, localhost on the Web Console host only", id: "Layanan internal, localhost di host Web Console saja" }, linuxOnly: true },
+webLocal: { port: "2001, 1329, 2003, 2005, 4222, 8222, 8200", proto: "TCP", purpose: { en: "Internal services, localhost on the Web Console host only", id: "Layanan internal, localhost di host Web Console saja" } },
 dbms: {
 win: { port: "1433", proto: "TCP", purpose: { en: "Microsoft SQL Server", id: "Microsoft SQL Server" } },
 linux: { port: "5432", proto: "TCP", purpose: { en: "PostgreSQL / Postgres Pro", id: "PostgreSQL / Postgres Pro" } },
@@ -290,3 +285,8 @@ optional: [
 ]
 }
 };
+{
+const W = window.KSC_DATA.win, L = window.KSC_DATA.linux;
+L.notes.dbData = W.notes.dbData; L.web.browser = W.web.browser;
+L.alerts.dps = W.alerts.dps; L.alerts.aio = W.alerts.aio;
+}
