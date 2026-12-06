@@ -1,37 +1,59 @@
 /*
  * KSC sizing data — the single file to edit when Kaspersky requirements change.
- *
- * Every block is tagged:
- *   [OFFICIAL <doc-id>]  transcribed from a Kaspersky document
- *   [ESTIMATE — interpolated between official anchors]
- *
- * docs: 255791 = Admin Server requirements, 255792 = Web Console requirements,
- * 92567 = sizing tests, 92403 = DBMS selection, 154282 = distribution points,
- * 158830 = ports, 96255 = Linux 16.3 requirements.
- *
- * Role fields: c = cores, cr = recommended cores, ghz = clock, ram = GB,
- * disk = GB (1024 = 1 TB), diskKind = RAID label, iops = minimum IOPS,
- * official = false renders the "est." badge, bundled = DBMS on the AS itself.
+ * Tags: [OFFICIAL <doc-id>] = transcribed; [ESTIMATE — interpolated] = derived.
+ * docs: 255791 Admin Server reqs, 255792 Web Console reqs, 92567 sizing tests,
+ * 92403 DBMS selection, 154282 distribution points, 158830 ports.
+ * Role fields: c cores, cr rec cores, ghz clock, ram GB, disk GB (1024 = 1 TB),
+ * diskKind RAID label, iops minimum, official false = "est." badge,
+ * bundled = DBMS on the AS itself.
  */
 window.KSC_DATA = {
   meta: {
     product: "KSC Sizing Calculator",
     footnote: "Interpolated figures are estimates. Verify against official Kaspersky documentation for your version.",
     sources: [
-      { label: "KSC Linux 16.3 hardware requirements", url: "https://support.kaspersky.com/ksc-linux/16.3/96255" },
-      { label: "KSC Linux sizing (DBMS + Admin Server)", url: "https://support.kaspersky.com/ksc-linux/15/92567" },
+      { label: "KSC Linux 17 hardware requirements", url: "https://support.kaspersky.com/ksc-linux/17/96255" },
+      { label: "KSC Linux 17 sizing (DBMS + Admin Server)", url: "https://support.kaspersky.com/ksc-linux/17/92567" },
       { label: "KSC Windows 15.1 hardware requirements", url: "https://support.kaspersky.com/KSC/15.1/en-US/92567.htm" }
     ],
     refs: [
-      { label: "Linux 16.3 Admin Server requirements", url: "https://support.kaspersky.com/ksc-linux/16.3/255791" },
-      { label: "Linux 16.3 Web Console requirements", url: "https://support.kaspersky.com/ksc-linux/16.3/255792" },
+      { label: "Kaspersky support lifecycle", url: "https://support.kaspersky.com/corporate/lifecycle" },
+      { label: "Linux 17 Admin Server requirements", url: "https://support.kaspersky.com/ksc-linux/17/255791" },
+      { label: "Linux 17 Web Console requirements", url: "https://support.kaspersky.com/ksc-linux/17/255792" },
       { label: "Windows 15.1 Admin Server requirements", url: "https://support.kaspersky.com/ksc/15.1/255791" },
       { label: "Windows 15.1 Web Console requirements", url: "https://support.kaspersky.com/ksc/15.1/255792" },
-      { label: "DBMS selection", url: "https://support.kaspersky.com/ksc/15.1/92403" },
-      { label: "Ports (Linux)", url: "https://support.kaspersky.com/ksc-linux/16.3/158830" },
+      { label: "DBMS selection (Linux)", url: "https://support.kaspersky.com/ksc-linux/17/92403" },
+      { label: "DBMS selection (Windows)", url: "https://support.kaspersky.com/ksc/15.1/92403" },
+      { label: "Ports (Linux)", url: "https://support.kaspersky.com/ksc-linux/17/158830" },
       { label: "Ports (Windows)", url: "https://support.kaspersky.com/ksc/15.1/158830" },
       { label: "Distribution points", url: "https://support.kaspersky.com/ksc/15.1/154282" }
     ]
+  },
+
+  /* ------------------------------------------------- VERSIONS [OFFICIAL lifecycle]
+     st: latest = "Latest recommended", supported = "Supported (legacy)",
+     eos = end of support. Dates from support.kaspersky.com/corporate/lifecycle. */
+  versions: {
+    legacyNote: "Sizing matrix shown is from the latest supported release (KSC Linux 17 / KSC Windows 15.1) — check the linked docs for your version.",
+    win: {
+      name: "KSC for Windows", short: "KSC for Windows", latest: "15.1", latestLabel: "KSC Windows 15.1",
+      list: [
+        { v: "15.1", st: "latest", full: "Oct 7, 2028", eos: "Oct 8, 2029", url: "https://support.kaspersky.com/ksc/15.1/96255" },
+        { v: "14.2", st: "eos", full: "Jun 15, 2025", eos: "Jun 16, 2026", ended: true, url: "https://support.kaspersky.com/ksc/14.2/96255" }
+      ]
+    },
+    linux: {
+      name: "KSC for Linux", short: "KSC for Linux", latest: "17", latestLabel: "KSC Linux 17",
+      list: [
+        { v: "17", st: "latest", full: "Oct 7, 2028", eos: "Oct 8, 2029", url: "https://support.kaspersky.com/ksc-linux/17/96255" },
+        { v: "16.3", st: "supported", full: "Jun 30, 2028", eos: "Jul 1, 2029", url: "https://support.kaspersky.com/ksc-linux/16.3/96255" },
+        { v: "16.2", st: "supported", full: "Apr 9, 2028", eos: "Apr 10, 2029", url: "https://support.kaspersky.com/ksc-linux/16.2/96255" },
+        { v: "16.1", st: "supported", full: "Dec 19, 2027", eos: "Dec 20, 2028", url: "https://support.kaspersky.com/ksc-linux/16.1/96255" },
+        { v: "16.0", st: "supported", full: "Jun 30, 2027", eos: "Jul 1, 2028", url: "https://support.kaspersky.com/ksc-linux/16/96255" },
+        { v: "15.4", st: "supported", full: "Mar 28, 2027", eos: "Mar 29, 2028", url: "https://support.kaspersky.com/ksc-linux/15.4/96255" },
+        { v: "15.3", st: "supported", full: "Apr 3, 2027", eos: "Apr 4, 2028", url: "https://support.kaspersky.com/ksc-linux/15.3/96255" }
+      ]
+    }
   },
 
   presets: [
@@ -92,12 +114,12 @@ window.KSC_DATA = {
 
   /* ------------------------------------------------------------------ LINUX */
   linux: {
-    label: "KSC for Linux (16.3)",
+    label: "KSC for Linux (17)",
     cap: 50000,
     defaultGhz: 2.5,
     mount: "Data in /var/opt/kaspersky/klnagent_srv; EXT4 recommended.",
     iops: "150+ IOPS for the Administration Server; 300+ IOPS on a combined host.",
-    software: "Debian 12/13 · Ubuntu 22.04/24.04/26.04 · RHEL 7–10 · SLES 12/15 · CentOS Stream 9/10 · Oracle Linux 7–9 (+ others)",
+    software: "Debian 12/13 · Ubuntu 22.04/24.04/26.04 · RHEL 7.2–10.1 · SLES 12.5–15.7 · CentOS Stream 9/10 · Oracle Linux 7.3–9.6 · ALT 10/11 (+ others)",
     notes: {
       asMin: "Minimum 2 cores at 2.5 GHz, 6 GB RAM, 10 GB disk.",
       swap: "Swap is mandatory and must be at least 1.5 × RAM.",
@@ -106,28 +128,27 @@ window.KSC_DATA = {
       dbData: "Database ≈ 100 GB plus ≈ 200 GB transaction log at scale."
     },
     dbms: {
-      engine: "PostgreSQL 13–18",
+      engine: "PostgreSQL 15–18",
       port: "5432",
       portLabel: "PostgreSQL / Postgres Pro",
-      versions: "PostgreSQL 13–18 (recommended, tested configurations) · Postgres Pro · MariaDB 10.3–10.11 < 20,000 · MySQL 8.0/8.4 < 50,000",
-      alts: "MariaDB is limited to a single server below 20,000 devices; MySQL below 50,000.",
-      over20k: "MariaDB is not suitable above 20,000 devices — use PostgreSQL."
+      versions: "PostgreSQL 15–18 (recommended, tested configurations) · Postgres Pro 15–18 · MariaDB 10.11/11.4/11.8/12.3 · MySQL 8.0/8.4",
+      alts: "Per KSC 17 DBMS guidance: MySQL and MariaDB below 20,000 devices; PostgreSQL, Postgres Pro and Tantor below 50,000.",
+      over20k: "MariaDB and MySQL are not recommended above 20,000 devices — use PostgreSQL."
     },
     web: {
       c: 2, ghz: 2.5, ram: 4, disk: 40, official: true,
-      os: "Debian 12/13 · Ubuntu 22.04/24.04/26.04 · RHEL 7–10 · SLES 12/15 (+ others)",
+      os: "Debian 12/13 · Ubuntu 22.04/24.04/26.04 · RHEL 7.2–10.1 · SLES 12.5–15.7 (+ others)",
       mount: "Data in /var/opt/kaspersky.",
       browser: "Minimum 1366×768; modern browser with TLS support."
     },
-    /* [OFFICIAL 92567] for 5,001–50,000; smaller rows [ESTIMATE] between the
-       2 core / 6 GB / 10 GB minimum and the official 10,000-device row. */
+    /* [OFFICIAL 92567 v17] anchor rows; <100 and 1,001–5,000 rows are [ESTIMATE] */
     tiers: [
-      { max: 100, name: "< 100", as: { c: 2, ram: 6, disk: 20, iops: 150, official: false }, db: { c: 2, ram: 4, disk: 50, iops: 150, official: false }, com: { c: 4, ram: 8, disk: 60, iops: 300, official: false } },
-      { max: 1000, name: "100–1,000", as: { c: 2, ram: 6, disk: 40, iops: 150, official: false }, db: { c: 2, ram: 6, disk: 80, iops: 150, official: false }, com: { c: 4, ram: 10, disk: 100, iops: 300, official: false } },
-      { max: 5000, name: "1,001–5,000", as: { c: 2, ram: 8, disk: 60, iops: 150, official: false }, db: { c: 4, ram: 8, disk: 100, iops: 150, official: false }, com: { c: 8, ram: 12, disk: 150, iops: 300, official: false } },
-      { max: 10000, name: "5,001–10,000", /* AS [OFFICIAL 92567]; DB and combined [ESTIMATE] */ as: { c: 4, cr: 6, ram: 8, disk: 100, iops: 150, official: true }, db: { c: 4, ram: 10, disk: 150, iops: 150, official: false }, com: { c: 8, ram: 16, disk: 200, iops: 300, official: false } },
-      { max: 30000, name: "10,001–30,000", /* [OFFICIAL 92567] */ as: { c: 6, cr: 8, ram: 12, disk: 200, iops: 150, official: true }, db: { c: 12, ram: 24, disk: 250, iops: 150, official: true }, com: { c: 18, cr: 20, ram: 36, disk: 450, iops: 300, official: true } },
-      { max: 50000, name: "30,001–50,000", /* [OFFICIAL 92567] */ as: { c: 8, cr: 12, ram: 16, disk: 300, iops: 150, official: true }, db: { c: 16, ram: 32, disk: 300, iops: 150, official: true }, com: { c: 24, cr: 28, ram: 48, disk: 600, iops: 300, official: true } }
+      { max: 100, name: "< 100", as: { c: 2, ram: 6, disk: 10, iops: 150, official: true }, db: { c: 2, ram: 4, disk: 20, iops: 150, official: true }, com: { c: 4, ram: 8, disk: 30, iops: 300, official: false } },
+      { max: 1000, name: "100–1,000", as: { c: 2, ram: 6, disk: 10, iops: 150, official: true }, db: { c: 2, ram: 4, disk: 20, iops: 150, official: true }, com: { c: 4, ram: 10, disk: 30, iops: 300, official: true } },
+      { max: 5000, name: "1,001–5,000", as: { c: 2, ram: 6, disk: 60, iops: 150, official: false }, db: { c: 4, ram: 8, disk: 100, iops: 150, official: false }, com: { c: 4, ram: 14, disk: 150, iops: 300, official: false } },
+      { max: 10000, name: "5,001–10,000", /* [OFFICIAL 92567 v17] */ as: { c: 4, cr: 6, ram: 8, disk: 100, iops: 150, official: true }, db: { c: 6, ram: 10, disk: 200, iops: 150, official: true }, com: { c: 8, cr: 14, ram: 18, disk: 300, iops: 300, official: true } },
+      { max: 30000, name: "10,001–30,000", /* [OFFICIAL 92567 v17] */ as: { c: 6, cr: 8, ram: 12, disk: 200, iops: 150, official: true }, db: { c: 12, ram: 22, disk: 250, iops: 150, official: true }, com: { c: 16, cr: 20, ram: 34, disk: 450, iops: 300, official: true } },
+      { max: 50000, name: "30,001–50,000", /* [OFFICIAL 92567 v17] */ as: { c: 8, cr: 12, ram: 16, disk: 300, iops: 150, official: true }, db: { c: 16, ram: 32, disk: 300, iops: 150, official: true }, com: { c: 24, cr: 28, ram: 48, disk: 600, iops: 300, official: true } }
     ],
     alerts: {
       dps: "Distribution points recommended. Per network segment with more than 300 devices: acceptable count = {acc}, recommended = {rec} (dedicated servers); workstation DPs: {ws}, minimum 3.",

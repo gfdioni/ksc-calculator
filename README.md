@@ -6,11 +6,16 @@ Figures transcribed from Kaspersky documentation are labelled with their source.
 
 ## Official sources
 
-- KSC Linux 16.3 hardware requirements — https://support.kaspersky.com/ksc-linux/16.3/96255
-- KSC Linux sizing (DBMS + Admin Server) — https://support.kaspersky.com/ksc-linux/15/92567
+- KSC Linux 17 hardware requirements — https://support.kaspersky.com/ksc-linux/17/96255
+- KSC Linux 17 sizing (DBMS + Admin Server) — https://support.kaspersky.com/ksc-linux/17/92567
 - KSC Windows 15.1 hardware requirements — https://support.kaspersky.com/KSC/15.1/en-US/92567.htm
+- Kaspersky support lifecycle — https://support.kaspersky.com/corporate/lifecycle
 
-Secondary references (Linux 16.3 and Windows 15.1 Admin Server / Web Console requirements, DBMS selection, ports, distribution points) are linked in the page footer.
+Secondary references (Linux 17 and Windows 15.1 Admin Server / Web Console requirements, DBMS selection, ports, distribution points) are linked in the page footer.
+
+## Versions
+
+The version dropdown covers **KSC Linux 17, 16.3, 16.2, 16.1, 16.0, 15.4, 15.3** and **KSC Windows 15.1, 14.2**. The sizing matrix tracks the latest supported release per platform (KSC Linux 17, KSC Windows 15.1); older selections show the latest matrix with a note pointing at their own docs. Status and dates come from the Kaspersky lifecycle page. **KSC Windows 14.2 is past end of support (Jun 16, 2026)** and is shown as legacy.
 
 ## Deploy
 
